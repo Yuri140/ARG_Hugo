@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>███████ :: VOCÊ TEM 30 MINUTOS</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=VT323&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier Prime', monospace;
+            background: #000;
+            color: #00ff00;
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        /* Scanline effect */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 255, 0, 0.05) 0px,
+                transparent 1px,
+                transparent 2px,
+                rgba(0, 255, 0, 0.05) 3px
+            );
+            pointer-events: none;
+            z-index: 1000;
+            animation: scanline 8s linear infinite;
+        }
+
+        @keyframes scanline {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(10px); }
+        }
+
+        /* VHS noise */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='6' numOctaves='3' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08' /%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 999;
+            animation: noise 0.2s infinite;
+        }
+
+        @keyframes noise {
+            0%, 100% { opacity: 0.05; }
+            50% { opacity: 0.08; }
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .glitch {
+            position: relative;
+            display: inline-block;
+        }
+
+        .glitch::before,
+        .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .glitch::before {
+            left: 2px;
+            text-shadow: -2px 0 #ff00ff;
+            clip: rect(24px, 550px, 90px, 0);
+            animation: glitch-anim-1 2s infinite linear alternate-reverse;
+        }
+
+        .glitch::after {
+            left: -2px;
+            text-shadow: -2px 0 #00ffff;
+            clip: rect(85px, 550px, 140px, 0);
+            animation: glitch-anim-2 3s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim-1 {
+            0% { clip: rect(61px, 9999px, 90px, 0); }
+            20% { clip: rect(89px, 9999px, 34px, 0); }
+            40% { clip: rect(23px, 9999px, 87px, 0); }
+            60% { clip: rect(45px, 9999px, 12px, 0); }
+            80% { clip: rect(78px, 9999px, 56px, 0); }
+            100% { clip: rect(34px, 9999px, 67px, 0); }
+        }
+
+        @keyframes glitch-anim-2 {
+            0% { clip: rect(12px, 9999px, 78px, 0); }
+            20% { clip: rect(56px, 9999px, 23px, 0); }
+            40% { clip: rect(34px, 9999px, 89px, 0); }
+            60% { clip: rect(67px, 9999px, 45px, 0); }
+            80% { clip: rect(23px, 9999px, 90px, 0); }
+            100% { clip: rect(89px, 9999px, 12px, 0); }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            border: 2px solid #00ff00;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+        }
+
+        .header h1 {
+            font-family: 'VT323', monospace;
+            font-size: 4em;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #00ff00;
+        }
+
+        .header .subtitle {
+            font-size: 1.2em;
+            letter-spacing: 3px;
+            opacity: 0.8;
+        }
+
+        .timer-container {
+            text-align: center;
+            margin: 30px 0;
+            padding: 20px;
+            background: rgba(0, 255, 0, 0.05);
+            border: 2px solid #00ff00;
+        }
+
+        .timer {
+            font-family: 'VT323', monospace;
+            font-size: 3em;
+            color: #ff0000;
+            text-shadow: 0 0 15px #ff0000;
+        }
+
+        .timer.warning {
+            animation: pulse-red 1s infinite;
+        }
+
+        @keyframes pulse-red {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .message-box {
+            background: rgba(0, 255, 0, 0.02);
+            border-left: 4px solid #00ff00;
+            padding: 25px;
+            margin: 30px 0;
+            font-size: 1.1em;
+            line-height: 1.8;
+        }
+
+        .riddle-container {
+            background: rgba(0, 255, 0, 0.03);
+            border: 2px solid #00ff00;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.2);
+        }
+
+        .riddle-container.completed {
+            opacity: 0.5;
+            border-color: #00ff0050;
+        }
+
+        .riddle-container h2 {
+            font-family: 'VT323', monospace;
+            font-size: 2em;
+            margin-bottom: 20px;
+            color: #00ff00;
+            text-shadow: 0 0 8px #00ff00;
+        }
+
+        .riddle-text {
+            font-size: 1.15em;
+            margin: 20px 0;
+            line-height: 1.8;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border-left: 3px solid #00ff00;
+            user-select: none; /* Bloquear seleção de texto */
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+        }
+        
+        /* Permitir cópia apenas no enigma 5 */
+        #riddle5 .riddle-text {
+            user-select: text;
+            -webkit-user-select: text;
+            -moz-user-select: text;
+            -ms-user-select: text;
+        }
+        
+        /* Proteção anti-print para enigmas 1-4 */
+        .riddle-protected {
+            position: relative;
+        }
+        
+        .riddle-protected::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 10px,
+                rgba(0, 255, 0, 0.01) 10px,
+                rgba(0, 255, 0, 0.01) 20px
+            );
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .riddle-protected > * {
+            position: relative;
+            z-index: 2;
+        }
+        
+        /* Ocultar enigmas quando janela perde foco */
+        .riddle-hidden {
+            filter: blur(20px);
+            opacity: 0.1;
+            transition: all 0.3s;
+        }
+
+        .riddle-input {
+            width: 100%;
+            padding: 15px;
+            margin: 20px 0;
+            background: #000;
+            border: 2px solid #00ff00;
+            color: #00ff00;
+            font-family: 'Courier Prime', monospace;
+            font-size: 1.2em;
+            text-transform: uppercase;
+        }
+
+        .riddle-input:focus {
+            outline: none;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.5);
+        }
+
+        .submit-btn {
+            padding: 15px 40px;
+            background: #00ff00;
+            color: #000;
+            border: none;
+            font-family: 'Courier Prime', monospace;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .submit-btn:hover {
+            background: #00cc00;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.6);
+        }
+
+        .submit-btn:disabled {
+            background: #333;
+            color: #666;
+            cursor: not-allowed;
+        }
+
+        .hint {
+            font-size: 0.9em;
+            color: #00cc00;
+            margin-top: 15px;
+            font-style: italic;
+        }
+
+        .error-message {
+            color: #ff0000;
+            font-size: 1em;
+            margin-top: 15px;
+            text-shadow: 0 0 8px #ff0000;
+        }
+
+        .success-message {
+            color: #00ff00;
+            font-size: 1em;
+            margin-top: 15px;
+            text-shadow: 0 0 8px #00ff00;
+        }
+
+        /* Failure Screen */
+        .failure-screen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .failure-screen.active {
+            display: flex;
+            animation: fadeIn 1s;
+        }
+
+        .failure-content h1 {
+            font-family: 'VT323', monospace;
+            font-size: 5em;
+            color: #ff0000;
+            text-shadow: 0 0 20px #ff0000;
+            margin-bottom: 30px;
+        }
+
+        .failure-content p {
+            font-size: 1.5em;
+            color: #ff0000;
+            margin: 20px 0;
+            line-height: 1.8;
+        }
+
+        /* Success/Death Screen */
+        .death-screen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 40px;
+        }
+
+        .death-screen.active {
+            display: flex;
+            animation: fadeIn 2s;
+        }
+
+        .death-image {
+            max-width: 600px;
+            width: 100%;
+            border: 3px solid #ff0000;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.5);
+            margin-bottom: 30px;
+        }
+
+        /* Invasion Screen */
+        .invasion-screen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0a0a0a;
+            z-index: 10000;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .invasion-screen.active {
+            display: block;
+            animation: glitchIn 2s;
+        }
+
+        @keyframes glitchIn {
+            0%, 10%, 20%, 30%, 40% {
+                transform: skew(0.5deg);
+                opacity: 0.7;
+            }
+            5%, 15%, 25%, 35% {
+                transform: skew(-0.5deg);
+                opacity: 0.9;
+            }
+            50%, 100% {
+                transform: skew(0deg);
+                opacity: 1;
+            }
+        }
+
+        .invasion-content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px;
+            border: 3px solid #ff0000;
+            background: rgba(255, 0, 0, 0.03);
+        }
+
+        .invasion-content h1 {
+            font-family: 'VT323', monospace;
+            font-size: 4em;
+            color: #ff0000;
+            text-align: center;
+            margin-bottom: 30px;
+            text-shadow: 0 0 20px #ff0000;
+        }
+
+        .invasion-message {
+            font-size: 1.2em;
+            line-height: 2;
+            margin: 25px 0;
+            color: #ff0000;
+        }
+
+        .coordinates-box {
+            background: rgba(255, 0, 0, 0.1);
+            border: 2px solid #ff0000;
+            padding: 30px;
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .coordinates {
+            font-family: 'VT323', monospace;
+            font-size: 3em;
+            color: #ff0000;
+            margin: 20px 0;
+            text-shadow: 0 0 15px #ff0000;
+        }
+
+        .datetime {
+            font-size: 2em;
+            color: #ff0000;
+            margin: 15px 0;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* Disconnected Screen */
+        .disconnected-screen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .disconnected-screen.active {
+            display: flex;
+            animation: fadeIn 1s;
+        }
+        
+        .disconnected-content h1 {
+            font-family: 'VT323', monospace;
+            font-size: 5em;
+            color: #00ff00;
+            text-shadow: 0 0 20px #00ff00;
+            margin-bottom: 30px;
+            opacity: 0.3;
+        }
+        
+        .disconnected-content p {
+            font-size: 1.5em;
+            color: #00ff00;
+            margin: 20px 0;
+            line-height: 1.8;
+            opacity: 0.3;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.5em;
+            }
+
+            .timer {
+                font-size: 2em;
+            }
+
+            .riddle-container h2 {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="mainContent">
+        <div class="header">
+            <h1 class="glitch" data-text="30 MINUTOS">30 MINUTOS</h1>
+            <p class="subtitle">RESOLVA OU ELE MORRE</p>
+        </div>
+
+        <div class="timer-container">
+            <p style="font-size: 1.2em; margin-bottom: 10px;">TEMPO RESTANTE:</p>
+            <div class="timer" id="timer">30:00</div>
+        </div>
+
+        <div class="message-box">
+            <p><strong>HUGO "O CRIATIVO" ALVES.</strong></p>
+            <p style="margin-top: 15px;">
+                Seu amigo ROCHA JR. está conosco. Vivo... mas não por muito tempo.
+            </p>
+            <p style="margin-top: 15px;">
+                Ele devia dinheiro. Apostas nas lutas. Você sabe como funciona o submundo do wrestling.
+            </p>
+            <p style="margin-top: 15px;">
+                Mas nós somos... <strong>generosos</strong>. Vamos te dar uma chance de salvá-lo.
+            </p>
+            <p style="margin-top: 15px; color: #ff0000; text-shadow: 0 0 8px #ff0000;">
+                <strong>30 MINUTOS. 5 ENIGMAS. ZERO MARGEM PARA ERRO.</strong>
+            </p>
+            <p style="margin-top: 15px;">
+                Acerte todos, e talvez ele viva. Erre... e você vai receber um vídeo do que sobrou dele.
+            </p>
+            <p style="margin-top: 15px; font-style: italic; opacity: 0.8;">
+                O relógio já começou, lutador. Cada segundo conta.
+            </p>
+        </div>
+
+        <!-- ENIGMA 1: Charada Filosófica -->
+        <div class="riddle-container" id="riddle1">
+            <h2>► ENIGMA 1 :: A PRIMEIRA CHARADA</h2>
+            <div class="riddle-text">
+                <strong>EU MATO REIS, DESTRUO CIDADES, DERROTO MONTANHAS.</strong>
+                <br><br>
+                Mas não sou forte. Não sou poderoso.
+                <br><br>
+                Reis me temem. Todos me esperam.
+                <br><br>
+                Inevitável como a respiração.
+                <br><br>
+                Ninguém pode me derrotar, mas todos me desafiam.
+                <br><br>
+                O que sou?
+            </div>
+            <input type="text" class="riddle-input" id="answer1" placeholder="SUA RESPOSTA AQUI" maxlength="30">
+            <button class="submit-btn" onclick="checkAnswer(1)">ENVIAR</button>
+            <p class="hint" id="hint1" style="display: none;">Dica: Pense em algo que afeta tudo e todos, mas que não tem forma física. É inevitável.</p>
+            <p class="error-message" id="error1"></p>
+            <p class="success-message" id="success1"></p>
+        </div>
+
+        <!-- ENIGMA 2: Cifra de César -->
+        <div class="riddle-container" id="riddle2" style="display: none;">
+            <h2>►ENIGMA 2 :: MENSAGEM CODIFICADA</h2>
+            <div class="riddle-text">
+                Decifre a mensagem abaixo:
+                <br><br>
+                <strong style="letter-spacing: 3px; font-size: 1.3em;">YJRUT IJ XFSLZJ</strong>
+                <br><br>
+                A chave está nos dedos da sua mão.
+            </div>
+            <input type="text" class="riddle-input" id="answer2" placeholder="SUA RESPOSTA AQUI" maxlength="30">
+            <button class="submit-btn" onclick="checkAnswer(2)">ENVIAR</button>
+            <p class="hint" id="hint2" style="display: none;">Dica: Volte 5 letras no alfabeto.</p>
+            <p class="error-message" id="error2"></p>
+            <p class="success-message" id="success2"></p>
+        </div>
+
+        <!-- ENIGMA 3: Charada de Palavras -->
+        <div class="riddle-container" id="riddle3" style="display: none;">
+            <h2>► ENIGMA 3 :: JOGO DE PALAVRAS</h2>
+            <div class="riddle-text">
+                Quanto mais você tira de mim, maior eu fico.
+                <br><br>
+                Estou em montanhas, em paredes, no chão.
+                <br><br>
+                Mineiros me buscam, construtores me evitam.
+                <br><br>
+                O que sou?
+            </div>
+            <input type="text" class="riddle-input" id="answer3" placeholder="SUA RESPOSTA AQUI" maxlength="30">
+            <button class="submit-btn" onclick="checkAnswer(3)">ENVIAR</button>
+            <p class="hint" id="hint3" style="display: none;">Dica: Pense literalmente. O que cresce quando você remove material?</p>
+            <p class="hint" id="hint3-red" style="display: none; color: #ff0000; font-weight: bold; text-shadow: 0 0 10px #ff0000;">OQ VAI ESTAR NA TESTA DO ROCHA SE VC NÃO RESOLVER LOGO</p>
+            <p class="error-message" id="error3"></p>
+            <p class="success-message" id="success3"></p>
+        </div>
+
+        <!-- ENIGMA 4: Sequência Lógica -->
+        <div class="riddle-container" id="riddle4" style="display: none;">
+            <h2>► ENIGMA 4 :: PADRÃO OCULTO</h2>
+            <div class="riddle-text">
+                Observe a sequência:
+                <br><br>
+                <strong style="font-size: 1.4em; letter-spacing: 3px;">J F M A M J J A ? O N D</strong>
+                <br><br>
+                Qual letra substitui o ponto de interrogação?
+            </div>
+            <input type="text" class="riddle-input" id="answer4" placeholder="SUA RESPOSTA AQUI" maxlength="30">
+            <button class="submit-btn" onclick="checkAnswer(4)">ENVIAR</button>
+            <p class="error-message" id="error4"></p>
+            <p class="success-message" id="success4"></p>
+        </div>
+
+        <!-- ENIGMA 5: Texto Invertido + Criptografado -->
+        <div class="riddle-container" id="riddle5" style="display: none;">
+            <h2>► ENIGMA 5 :: ÚLTIMA CHANCE</h2>
+            <div class="riddle-text">
+                Descriptografe a mensagem abaixo:
+                <br><br>
+                <strong style="letter-spacing: 2px; font-size: 1.1em; word-break: break-all; line-height: 1.8;">
+                rC_Iyr_ouAS9A_AANbKAKZVDgWTn55p582dktGZqevhFIj0KZsq15ycCsX0RPMXiXQ0Xdtr9pNdgdXXGiTnJuDz2sYeqUJh89m9NGUFzVaOFeKtvRNC3vA_vGDcrchFbFoGVVuIs-HGgXdVs4GYTeA
+                </strong>
+                <br><br>
+                A senha é o Nome do <strong>INÚTIL QUE VAI MORRER SE VOCÊ NÃO FIZER NADA</strong>.
+            </div>
+            <input type="text" class="riddle-input" id="answer5" placeholder="SUA RESPOSTA AQUI" maxlength="30">
+            <button class="submit-btn" onclick="checkAnswer(5)">ENVIAR</button>
+            <p class="hint" id="hint5" style="display: none;">Dica: Nome do INÚTIL QUE VAI MORRER SE VOCÊ NÃO FIZER NADA</p>
+            <p class="error-message" id="error5"></p>
+            <p class="success-message" id="success5"></p>
+        </div>
+    </div>
+
+    <!-- FAILURE SCREEN -->
+    <div class="failure-screen" id="failureScreen">
+        <div class="failure-content">
+            <h1 class="glitch" data-text="VOCÊ FALHOU">VOCÊ FALHOU</h1>
+            <p>O TEMPO ACABOU.</p>
+            <p>ROCHA JR. ESTÁ MORTO.</p>
+            <p style="margin-top: 40px; font-size: 1.2em;">VOCÊ NÃO ESTAVA PRONTO.</p>
+            <p style="margin-top: 20px; font-size: 1em; opacity: 0.7;">
+                SUA PARTICIPAÇÃO NA CAMPANHA FOI ENCERRADA.
+            </p>
+        </div>
+    </div>
+
+    <!-- DEATH SCREEN -->
+    <div class="death-screen" id="deathScreen">
+        <img src="Imagens/rochaJrMorto.png" alt="ROCHA JR." class="death-image" id="deathImage">
+        <p style="font-size: 2em; color: #ff0000; text-shadow: 0 0 15px #ff0000; margin-top: 20px;">
+            VOCÊ CHEGOU TARDE DEMAIS.
+        </p>
+    </div>
+
+    <!-- INVASION SCREEN -->
+    <div class="invasion-screen" id="invasionScreen">
+        <div class="invasion-content">
+            <h1 class="glitch" data-text=">> CONEXÃO INTERCEPTADA <<">>> CONEXÃO INTERCEPTADA <<<</h1>
+            
+            <p class="invasion-message">
+                <strong>Hugo Alves...</strong>
+            </p>
+
+            <p class="invasion-message">
+                Interceptamos a transmissão daqueles criminosos. Vimos tudo.
+            </p>
+
+            <p class="invasion-message">
+                Você resolveu os enigmas deles. Provou sua inteligência. Sua determinação.
+            </p>
+
+            <p class="invasion-message" style="margin-top: 30px;">
+                Mas isso não mudou nada. Rocha Jr. <span style="text-shadow: 0 0 10px #ff0000;">já estava morto</span> quando você começou.
+            </p>
+
+            <p class="invasion-message">
+                Assassinado. Executado.
+            </p>
+
+            <p class="invasion-message" style="margin-top: 30px;">
+                Mas há algo maior acontecendo aqui, Hugo.
+            </p>
+
+            <p class="invasion-message" style="margin-top: 30px; font-size: 1.4em;">
+                Nós somos a <strong>ORGANIZAÇÃO ARCANA</strong>.
+            </p>
+
+            <p class="invasion-message">
+                E estamos te observando há muito tempo.
+            </p>
+
+            <p class="invasion-message" style="margin-top: 30px; font-size: 1.3em;">
+                Você quer <strong>VINGANÇA</strong>?
+            </p>
+
+            <p class="invasion-message">
+                Nós podemos te dar isso. E muito mais.
+            </p>
+
+            <div class="coordinates-box">
+                <p style="font-size: 1.5em; margin-bottom: 20px;">SE VOCÊ QUER RESPOSTAS.</p>
+                <p style="font-size: 1.2em; margin-bottom: 30px;">COMPAREÇA:</p>
+                
+                <div class="coordinates">
+                    -23.560418, -46.634676
+                </div>
+
+                <div class="datetime">
+                    17 DE DEZEMBRO, 2025
+                    <br>
+                    20:00 HORAS
+                </div>
+
+                <p style="font-size: 1.1em; margin-top: 30px; font-style: italic;">
+                    Venha sozinho. Traga sua raiva. Traga sua dor.
+                </p>
+
+                <p style="font-size: 1.1em; margin-top: 15px;">
+                    Nós transformaremos isso em <strong>PODER</strong>.
+                </p>
+            </div>
+
+            <p class="invasion-message" style="margin-top: 40px; text-align: center; font-size: 1.3em;">
+                O FIM DO JOGO É APENAS O COMEÇO.
+            </p>
+
+            <p style="text-align: center; margin-top: 30px; font-size: 1em; opacity: 0.7;">
+                — Λ.Σ. —
+            </p>
+        </div>
+    </div>
+
+    <!-- DISCONNECTED SCREEN -->
+    <div class="disconnected-screen" id="disconnectedScreen">
+        <div class="disconnected-content">
+            <h1 class="glitch" data-text="CONEXÃO ENCERRADA">██ CONEXÃO ENCERRADA ██</h1>
+            <p>■■■ TRANSMISSÃO FINALIZADA ■■■</p>
+            <p style="margin-top: 40px; font-size: 1.2em;">— Λ.Σ. —</p>
+        </div>
+    </div>
+
+    <script>
+        const answers = {
+            1: 'TEMPO',
+            2: 'TEMPO DE SANGUE',
+            3: 'BURACO',
+            4: 'S',
+            5: ['EU', 'HUGO', 'HUGO ALVES', 'PISTOLEIRO', 'PISTOLEIRO6666', 'COVARDE', 'ASSISTE', 'ESPECTA', 'DESTRUIDOR BRUTAL', 'HIPPIE AMIGAVEL', 'MAQUINA MORTAL', 'EU MESMO'] // Texto invertido + Vigenère (chave: Rocha)
+        };
+
+        let currentRiddle = 1;
+        let timeLeft = 30 * 60; // 30 minutes in seconds
+        let timerInterval;
+        let hasStarted = false;
+        let errorCount = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0}; // Contador de erros por enigma
+        let disconnectTimer = null; // Timer para desconectar após 2 minutos
+
+        // === MODO DE TESTE - REMOVER ANTES DE ENVIAR PARA O JOGADOR ===
+        const TEST_MODE = false; // Mudar para false antes de enviar!
+        // ==============================================================
+        
+        // Check if user has completed the ARG before
+        if (localStorage.getItem('hugo_arg_completed') === 'true') {
+            document.getElementById('mainContent').style.display = 'none';
+            document.getElementById('disconnectedScreen').classList.add('active');
+        }
+        
+        // Check if user has failed before
+        if (localStorage.getItem('hugo_arg_failed') === 'true') {
+            showFailure();
+        }
+        
+        // Impedir reload/refresh da página
+        window.addEventListener('beforeunload', function(e) {
+            if (hasStarted && timeLeft > 0 && currentRiddle <= 5) {
+                e.preventDefault();
+                e.returnValue = 'O cronômetro está rodando. Tem certeza que quer sair?';
+                return e.returnValue;
+            }
+        });
+        
+        // Salvar estado no localStorage a cada mudança
+        function saveState() {
+            const state = {
+                timeLeft: timeLeft,
+                currentRiddle: currentRiddle,
+                hasStarted: hasStarted,
+                errorCount: errorCount,
+                completedRiddles: [],
+                timestamp: Date.now()
+            };
+            
+            // Verificar quais enigmas foram completados
+            for (let i = 1; i <= 5; i++) {
+                if (document.getElementById(`riddle${i}`)?.classList.contains('completed')) {
+                    state.completedRiddles.push(i);
+                }
+            }
+            
+            localStorage.setItem('hugo_arg_state', JSON.stringify(state));
+        }
+        
+        // Restaurar estado ao carregar página
+        function restoreState() {
+            const savedState = localStorage.getItem('hugo_arg_state');
+            if (!savedState) return false;
+            
+            const state = JSON.parse(savedState);
+            
+            // Restaurar variáveis
+            timeLeft = state.timeLeft || 30 * 60;
+            currentRiddle = state.currentRiddle || 1;
+            hasStarted = state.hasStarted || false;
+            errorCount = state.errorCount || {1: 0, 2: 0, 3: 0, 4: 0, 5: 0};
+            
+            // Mostrar enigma atual
+            if (currentRiddle > 1) {
+                for (let i = 1; i < currentRiddle; i++) {
+                    document.getElementById(`riddle${i}`).style.display = 'block';
+                    document.getElementById(`riddle${i}`).classList.add('completed');
+                    document.getElementById(`answer${i}`).disabled = true;
+                    const btn = document.querySelector(`#riddle${i} .submit-btn`);
+                    if (btn) btn.disabled = true;
+                }
+                document.getElementById(`riddle${currentRiddle}`).style.display = 'block';
+            }
+            
+            // Restaurar dicas visíveis
+            if (errorCount[1] >= 3) document.getElementById('hint1').style.display = 'block';
+            if (errorCount[2] >= 3) document.getElementById('hint2').style.display = 'block';
+            if (errorCount[3] >= 3) document.getElementById('hint3').style.display = 'block';
+            if (errorCount[3] >= 5) document.getElementById('hint3-red').style.display = 'block';
+            if (errorCount[5] >= 3) document.getElementById('hint5').style.display = 'block';
+            
+            // Retomar timer se já tinha começado
+            if (hasStarted) {
+                timerInterval = setInterval(updateTimer, 1000);
+                updateTimer(); // Atualizar display imediatamente
+            }
+            
+            return true;
+        }
+        
+        // Restaurar estado ao iniciar
+        restoreState();
+
+        // Start timer on first interaction
+        document.addEventListener('click', function startTimer() {
+            if (!hasStarted) {
+                hasStarted = true;
+                timerInterval = setInterval(updateTimer, 1000);
+                document.removeEventListener('click', startTimer);
+            }
+        });
+
+        function updateTimer() {
+            timeLeft--;
+
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            const display = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            document.getElementById('timer').textContent = display;
+            
+            // Salvar estado a cada segundo
+            saveState();
+
+            // Warning at 5 minutes
+            if (timeLeft <= 300) {
+                document.getElementById('timer').classList.add('warning');
+            }
+
+            // Time's up
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                localStorage.setItem('hugo_arg_failed', 'true');
+                localStorage.removeItem('hugo_arg_state');
+                showFailure();
+            }
+        }
+
+        function normalizeAnswer(text) {
+            return text.toUpperCase().replace(/\s+/g, '').replace(/[^A-Z0-9]/g, '');
+        }
+
+        function checkAnswer(riddleNum) {
+            const input = document.getElementById(`answer${riddleNum}`);
+            const userAnswer = normalizeAnswer(input.value);
+            const correctAnswers = Array.isArray(answers[riddleNum]) ? answers[riddleNum] : [answers[riddleNum]];
+            const errorMsg = document.getElementById(`error${riddleNum}`);
+            const successMsg = document.getElementById(`success${riddleNum}`);
+
+            errorMsg.textContent = '';
+            successMsg.textContent = '';
+
+            const isCorrect = correctAnswers.some(ans => normalizeAnswer(ans) === userAnswer);
+
+            if (isCorrect) {
+                successMsg.textContent = '✓ CORRETO. PROCESSANDO...';
+                input.disabled = true;
+                document.querySelector(`#riddle${riddleNum} .submit-btn`).disabled = true;
+                document.getElementById(`riddle${riddleNum}`).classList.add('completed');
+                
+                saveState(); // Salvar progresso
+
+                setTimeout(() => {
+                    if (riddleNum < 5) {
+                        document.getElementById(`riddle${riddleNum + 1}`).style.display = 'block';
+                        document.getElementById(`riddle${riddleNum + 1}`).scrollIntoView({ behavior: 'smooth' });
+                        currentRiddle++;
+                        saveState(); // Salvar novo enigma atual
+                    } else {
+                        // All riddles completed
+                        localStorage.removeItem('hugo_arg_state'); // Limpar estado ao completar
+                        completeChallenge();
+                    }
+                }, 1500);
+            } else {
+                errorCount[riddleNum]++;
+                errorMsg.textContent = '✗ INCORRETO. ROCHA SOFRE MAIS A CADA ERRO SEU.';
+                
+                // Mostrar dicas progressivas
+                if (riddleNum === 1 && errorCount[1] >= 3) {
+                    document.getElementById('hint1').style.display = 'block';
+                }
+                if (riddleNum === 2 && errorCount[2] >= 3) {
+                    document.getElementById('hint2').style.display = 'block';
+                }
+                if (riddleNum === 3) {
+                    if (errorCount[3] >= 3) {
+                        document.getElementById('hint3').style.display = 'block';
+                    }
+                    if (errorCount[3] >= 5) {
+                        document.getElementById('hint3-red').style.display = 'block';
+                    }
+                }
+                if (riddleNum === 5 && errorCount[5] >= 3) {
+                    document.getElementById('hint5').style.display = 'block';
+                }
+                
+                // Penalize time
+                timeLeft -= 60; // Lose 1 minute per wrong answer
+                saveState(); // Salvar penalidade de tempo
+                
+                if (timeLeft < 0) {
+                    clearInterval(timerInterval);
+                    localStorage.setItem('hugo_arg_failed', 'true');
+                    localStorage.removeItem('hugo_arg_state');
+                    showFailure();
+                }
+            }
+        }
+
+        function completeChallenge() {
+            clearInterval(timerInterval);
+            
+            // Marcar como completado imediatamente
+            localStorage.setItem('hugo_arg_completed', 'true');
+            
+            // Show death screen first
+            setTimeout(() => {
+                document.getElementById('mainContent').style.display = 'none';
+                document.getElementById('deathScreen').classList.add('active');
+            }, 1000);
+
+            // Then show invasion screen with 1-minute timer
+            setTimeout(() => {
+                document.getElementById('deathScreen').style.display = 'none';
+                document.getElementById('invasionScreen').classList.add('active');
+                
+                // Iniciar timer de 1 minuto para desconectar
+                disconnectTimer = setTimeout(() => {
+                    document.getElementById('invasionScreen').style.display = 'none';
+                    document.getElementById('disconnectedScreen').classList.add('active');
+                }, 60000); // 1 minuto = 60000ms
+            }, 6000);
+        }
+
+        function showFailure() {
+            document.getElementById('mainContent').style.display = 'none';
+            document.getElementById('failureScreen').classList.add('active');
+        }
+
+        // Prevent right-click and inspect
+        document.addEventListener('contextmenu', (e) => e.preventDefault());
+        
+        // Bloquear cópia (Ctrl+C) nos enigmas 1-4
+        document.addEventListener('copy', function(e) {
+            const selection = window.getSelection().toString();
+            if (selection) {
+                // Verificar se a seleção está dentro dos enigmas 1-4
+                for (let i = 1; i <= 4; i++) {
+                    const riddleElement = document.getElementById(`riddle${i}`);
+                    if (riddleElement && riddleElement.contains(window.getSelection().anchorNode)) {
+                        e.preventDefault();
+                        console.log('%cCÓPIA BLOQUEADA', 'color: #ff0000; font-size: 16px; font-weight: bold;');
+                        return false;
+                    }
+                }
+            }
+        });
+        
+        // Bloquear Print Screen e teclas de captura de tela
+        document.addEventListener('keyup', function(e) {
+            // PrtScn, Win+Shift+S, etc
+            if (e.key === 'PrintScreen' || e.keyCode === 44) {
+                navigator.clipboard.writeText('');
+                console.log('%cPRINT SCREEN BLOQUEADO', 'color: #ff0000; font-size: 16px; font-weight: bold;');
+            }
+        });
+        
+        document.addEventListener('keydown', function(e) {
+            // Bloquear Win+Shift+S (Snipping Tool)
+            if (e.key === 'PrintScreen' || e.keyCode === 44 || 
+                (e.shiftKey && e.metaKey && e.key === 's') ||
+                (e.shiftKey && e.metaKey && e.key === 'S')) {
+                e.preventDefault();
+                console.log('%cCAPTURA DE TELA BLOQUEADA', 'color: #ff0000; font-size: 16px; font-weight: bold;');
+                return false;
+            }
+        });
+        
+        // Detectar quando janela perde foco (possível alt+tab para ferramenta de captura)
+        window.addEventListener('blur', function() {
+            // Ocultar enigmas 1-4 quando janela perde foco
+            for (let i = 1; i <= 4; i++) {
+                const riddleElement = document.getElementById(`riddle${i}`);
+                if (riddleElement && riddleElement.style.display !== 'none') {
+                    riddleElement.classList.add('riddle-hidden');
+                }
+            }
+        });
+        
+        window.addEventListener('focus', function() {
+            // Restaurar enigmas quando janela volta ao foco
+            for (let i = 1; i <= 4; i++) {
+                const riddleElement = document.getElementById(`riddle${i}`);
+                if (riddleElement) {
+                    riddleElement.classList.remove('riddle-hidden');
+                }
+            }
+        });
+        
+        // Adicionar classe de proteção aos enigmas 1-4
+        window.addEventListener('DOMContentLoaded', function() {
+            for (let i = 1; i <= 4; i++) {
+                const riddleElement = document.getElementById(`riddle${i}`);
+                if (riddleElement) {
+                    riddleElement.classList.add('riddle-protected');
+                }
+            }
+        });
+        
+        // Console message
+        if (!TEST_MODE) {
+            console.log('%c30:00', 'color: #ff0000; font-size: 24px; font-weight: bold;');
+            console.log('%cO tempo está passando, Hugo.', 'color: #00ff00; font-size: 14px;');
+            console.log('%cRocha está esperando por você.', 'color: #ff0000; font-size: 12px;');
+        }
+    </script>
+</body>
+</html>
